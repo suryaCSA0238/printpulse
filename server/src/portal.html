@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrintPulse — Printing Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #F4F6FA;
+      color: #0F172A;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .nav {
+      background: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 19px; letter-spacing: -0.02em; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #1D4ED8, #4F46E5);
+      display: grid; place-items: center; color: #fff;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.25);
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px;
+      background: #ECFDF5; color: #065F46;
+      font-size: 12px; font-weight: 600; border: 1px solid #A7F3D0;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #10B981; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .container { max-width: 1180px; margin: 0 auto; padding: 52px 24px 68px; }
+    .hero { text-align: center; max-width: 680px; margin: 0 auto 44px; }
+    .eyebrow {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      background: #EFF6FF; color: #1D4ED8; font-size: 12px; font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 16px;
+    }
+    h1 { font-size: clamp(32px, 4vw, 46px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; margin-bottom: 14px; }
+    .hero p { color: #475569; font-size: 16px; line-height: 1.6; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 32px; }
+    .card {
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 22px;
+      padding: 28px; display: flex; flex-direction: column;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08); border-color: #CBD5E1; }
+    .icon-box {
+      width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center;
+      margin-bottom: 18px;
+    }
+    .blue { background: #EFF6FF; color: #1D4ED8; }
+    .emerald { background: #ECFDF5; color: #059669; }
+    .slate { background: #0F172A; color: #FFFFFF; }
+    .tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748B; margin-bottom: 6px; }
+    .card h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: #475569; line-height: 1.6; margin-bottom: 24px; flex: 1; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 13px 18px; border-radius: 12px;
+      font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; border: none;
+      transition: background 0.15s ease;
+    }
+    .btn-primary { background: #1D4ED8; color: #FFFFFF; }
+    .btn-primary:hover { background: #1E40AF; }
+    .btn-emerald { background: #059669; color: #FFFFFF; }
+    .btn-emerald:hover { background: #047857; }
+    .btn-dark { background: #0F172A; color: #FFFFFF; }
+    .btn-dark:hover { background: #1E293B; }
+    .qr-panel {
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px;
+      padding: 24px;
+    }
+    .qr-panel h3 { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .qr-panel .sub { font-size: 13px; color: #64748B; margin-bottom: 18px; }
+    .qr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .qr-card {
+      background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px;
+      padding: 16px; text-align: center;
+    }
+    .qr-card img { width: 140px; height: 140px; border-radius: 10px; border: 1px solid #E2E8F0; margin: 0 auto 10px; display: block; background: #fff; }
+    .qr-card strong { font-size: 13px; color: #0F172A; display: block; }
+    .qr-card span { font-size: 10px; color: #64748B; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; display: block; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+      </div>
+      PrintPulse
+    </div>
+    <div class="status-pill"><span class="dot"></span> Live &amp; Connected</div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <span class="eyebrow">Real-Time Printing Platform</span>
+      <h1>Print Near You.<br />Pick Up With OTP.</h1>
+      <p>Upload PDFs with automatic page counting, choose nearby online Print Shops or independent Printer Owners, attach voice instructions, pay securely with UPI, and collect using a verified Pickup OTP.</p>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <div class="icon-box blue">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>
+        </div>
+        <div class="tag">Mobile App</div>
+        <h2>Customer App</h2>
+        <p>Find nearby online Print Shops and Printer Owners by GPS distance, upload PDFs, customize prints, send voice notes, pay via UPI, and track your Pickup OTP live.</p>
+        <a class="btn btn-primary" href="/customer/">Launch Customer App →</a>
+      </article>
+
+      <article class="card">
+        <div class="icon-box emerald">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
+        </div>
+        <div class="tag">Mobile App</div>
+        <h2>Provider App</h2>
+        <p>For Print Shops (full service + custom services) and Printer Owners (print-only). Receive looping order alarms, play voice notes, verify Pickup OTPs, and track net payouts.</p>
+        <a class="btn btn-emerald" href="/provider/">Launch Provider App →</a>
+      </article>
+
+      <article class="card">
+        <div class="icon-box slate">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+        </div>
+        <div class="tag">Web Console</div>
+        <h2>Admin Console</h2>
+        <p>Manage global min/max price limits, approve custom shop services, monitor Razorpay UPI payments and settlements, publish banners, and audit Pickup OTP logs.</p>
+        <a class="btn btn-dark" href="/admin/">Open Admin Console →</a>
+      </article>
+    </section>
+
+    <section class="qr-panel">
+      <h3>Open on Mobile</h3>
+      <p class="sub" id="lanNote">Scan a QR code to open directly on your phone.</p>
+      <div class="qr-grid" id="qrRow"></div>
+    </section>
+  </main>
+
+  <script>
+    fetch('/api/network-info').then(r => r.json()).then(info => {
+      document.getElementById('lanNote').textContent = 'Scan with your phone camera to open directly.';
+      const items = [
+        { label: 'Customer App', url: info.customer, qr: info.qr.customer },
+        { label: 'Provider App', url: info.provider, qr: info.qr.provider },
+        { label: 'Admin Console', url: info.admin, qr: info.qr.admin },
+      ];
+      document.getElementById('qrRow').innerHTML = items.map(i => `
+        <div class="qr-card">
+          <img src="${i.qr}" alt="${i.label} QR" />
+          <strong>${i.label}</strong>
+          <span>${i.url}</span>
+        </div>
+      `).join('');
+    }).catch(() => {});
+  </script>
+</body>
+</html>

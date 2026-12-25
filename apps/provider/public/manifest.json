@@ -1,0 +1,9 @@
+{
+  "name": "PrintPulse Provider",
+  "short_name": "PP Provider",
+  "start_url": "/provider/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#059669",
+  "description": "Manage print jobs, looping new-order alarms, pricing limits, Pickup OTP verification, and net earnings."
+}

@@ -1,0 +1,43 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  command = "npm run build:netlify"
+  publish = "netlify-dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# SPA client-side routing fallbacks for each app
+# (If hosting the backend externally on Render/Railway/etc., add a
+#  /api/* proxy redirect ABOVE these rules pointing to your HTTPS backend.)
+[[redirects]]
+  from = "/customer/*"
+  to = "/customer/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/provider/*"
+  to = "/provider/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/admin/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+
+[[headers]]
+  for = "/customer/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/provider/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

@@ -1,0 +1,19 @@
+{
+  "name": "printpulse-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PrintPulse — Real-Time Printing Platform (Customer App, Provider App, Admin Console)",
+  "workspaces": [
+    "server",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:customer": "npm --workspace=apps/customer run build",
+    "build:provider": "npm --workspace=apps/provider run build",
+    "build:admin": "npm --workspace=apps/admin run build",
+    "build": "npm run build:customer && npm run build:provider && npm run build:admin",
+    "build:netlify": "node scripts/build-netlify.mjs",
+    "start": "node server/src/index.js",
+    "dev": "node server/src/index.js"
+  }
+}

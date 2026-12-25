@@ -1,0 +1,9 @@
+{
+  "name": "PrintPulse Customer",
+  "short_name": "PrintPulse",
+  "start_url": "/customer/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#1D4ED8",
+  "description": "Upload PDFs, find nearby print shops & printer owners, pay with UPI, and pick up with secure OTP."
+}

@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: printpulse-api
+    env: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: 4000
+      - key: JWT_SECRET
+        generateValue: true

@@ -1,0 +1,11 @@
+node_modules/
+.netlify/
+.env
+.env.*
+!.env.example
+netlify-dist/
+server/data/
+server/uploads/
+tools/
+dist/
+*.log
