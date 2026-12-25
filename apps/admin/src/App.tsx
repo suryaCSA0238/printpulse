@@ -327,7 +327,7 @@ export default function App() {
 
   const downloadCsv = async (type: 'orders' | 'payments' | 'payouts') => {
     try {
-      const res = await fetch(`${API_BASE}/api/admin/export/${type}`, {
+      const res = await fetch(`${API_BASE}/admin/export/${type}`, {
         headers: { Authorization: `Bearer ${getToken()}` },
       });
       if (!res.ok) throw new Error('Export failed');

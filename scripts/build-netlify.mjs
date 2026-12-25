@@ -31,16 +31,15 @@ copyDir(path.join(ROOT, 'apps', 'customer', 'dist'), path.join(OUT, 'customer'))
 copyDir(path.join(ROOT, 'apps', 'provider', 'dist'), path.join(OUT, 'provider'));
 copyDir(path.join(ROOT, 'apps', 'admin', 'dist'), path.join(OUT, 'admin'));
 
-// Optional external backend proxy rule injected only when BACKEND_ORIGIN is set
-const backendOrigin = (process.env.BACKEND_ORIGIN || '').trim().replace(/\/+$/, '');
-const redirects = [];
-if (backendOrigin) {
-  redirects.push(`/api/*  ${backendOrigin}/api/:splat  200!`);
-  console.log(`[Netlify Build] Proxying /api/* -> ${backendOrigin}/api/:splat`);
-}
-redirects.push('/customer/*  /customer/index.html  200');
-redirects.push('/provider/*  /provider/index.html  200');
-redirects.push('/admin/*  /admin/index.html  200');
+// Always proxy /api/* to the 24/7 Supabase Cloud Edge Function (override via BACKEND_ORIGIN if desired)
+const backendOrigin = (process.env.BACKEND_ORIGIN || 'https://saaanevwourqifpzkppq.supabase.co/functions/v1/api').trim().replace(/\/+$/, '');
+const redirects = [
+  `/api/*  ${backendOrigin}/:splat  200!`,
+  '/customer/*  /customer/index.html  200',
+  '/provider/*  /provider/index.html  200',
+  '/admin/*  /admin/index.html  200',
+];
+console.log(`[Netlify Build] Proxying /api/* -> ${backendOrigin}/:splat`);
 fs.writeFileSync(path.join(OUT, '_redirects'), redirects.join('\n') + '\n');
 
 console.log(`[Netlify Build] Unified bundle ready at ${OUT}`);

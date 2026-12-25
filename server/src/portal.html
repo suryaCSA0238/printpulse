@@ -155,7 +155,7 @@
   </main>
 
   <script>
-    fetch('/api/network-info').then(r => r.json()).then(info => {
+    fetch('https://saaanevwourqifpzkppq.supabase.co/functions/v1/api/network-info').then(r => r.json()).then(info => {
       document.getElementById('lanNote').textContent = 'Scan with your phone camera to open directly.';
       const items = [
         { label: 'Customer App', url: info.customer, qr: info.qr.customer },

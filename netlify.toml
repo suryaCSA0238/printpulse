@@ -7,9 +7,13 @@
 [build.environment]
   NODE_VERSION = "24"
 
-# SPA client-side routing fallbacks for each app
-# (If hosting the backend externally on Render/Railway/etc., add a
-#  /api/* proxy redirect ABOVE these rules pointing to your HTTPS backend.)
+# Always-on Supabase Cloud API proxy (zero local PC required!)
+[[redirects]]
+  from = "/api/*"
+  to = "https://saaanevwourqifpzkppq.supabase.co/functions/v1/api/:splat"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/customer/*"
   to = "/customer/index.html"

@@ -1,5 +1,25 @@
+import { createClient } from '@supabase/supabase-js';
+
 export const TOKEN_KEY = 'pp_admin_token';
-export const API_BASE = ((import.meta as any).env?.VITE_API_URL || '').replace(/\/+$/, '');
+const SUPABASE_URL = 'https://saaanevwourqifpzkppq.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_4hGEMoxoRtcg4pVPde_69g_wksVuFiV';
+export const API_BASE = ((import.meta as any).env?.VITE_API_URL || `${SUPABASE_URL}/functions/v1/api`).replace(/\/+$/, '');
+
+const rtClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+function parseTokenMeta(token: string | null): { userId?: number; role?: string } {
+  if (!token) return {};
+  try {
+    const part = token.split('.')[1];
+    if (!part) return {};
+    const json = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/')));
+    return { userId: Number(json.sub), role: json.role };
+  } catch {
+    return {};
+  }
+}
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -8,6 +28,10 @@ export function getToken(): string | null {
 export function setToken(token: string | null) {
   if (token) localStorage.setItem(TOKEN_KEY, token);
   else localStorage.removeItem(TOKEN_KEY);
+}
+
+function normalizePath(path: string): string {
+  return path.startsWith('/api/') ? path.slice(4) : path;
 }
 
 export async function api<T = any>(path: string, options: RequestInit = {}): Promise<T> {
@@ -19,14 +43,14 @@ export async function api<T = any>(path: string, options: RequestInit = {}): Pro
   if (!(options.body instanceof FormData) && options.body && !headers['Content-Type']) {
     headers['Content-Type'] = 'application/json';
   }
-  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  const res = await fetch(`${API_BASE}${normalizePath(path)}`, { ...options, headers });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
   return data;
 }
 
 export function fileUrl(fileId: string): string {
-  return `${API_BASE}/api/files/${fileId}?token=${encodeURIComponent(getToken() || '')}`;
+  return `${API_BASE}/files/${fileId}?token=${encodeURIComponent(getToken() || '')}`;
 }
 
 export function fmtMoney(paise: number | null | undefined): string {
@@ -41,20 +65,21 @@ export function fmtTime(iso?: string): string {
 }
 
 export function connectWs(token: string | null, onEvent: (ev: any) => void, onStatus: (ok: boolean) => void) {
-  const baseUrl = API_BASE || window.location.origin;
-  const wsBase = baseUrl.replace(/^http/i, 'ws');
-  const url = `${wsBase}/ws${token ? `?token=${encodeURIComponent(token)}` : ''}`;
-  let ws: WebSocket | null = null;
-  let closed = false;
-  let timer: any = null;
-  const open = () => {
-    if (closed) return;
-    ws = new WebSocket(url);
-    ws.onopen = () => onStatus(true);
-    ws.onmessage = (e) => { try { onEvent(JSON.parse(e.data)); } catch {} };
-    ws.onclose = () => { onStatus(false); if (!closed) timer = setTimeout(open, 2500); };
-    ws.onerror = () => ws?.close();
+  const meta = parseTokenMeta(token);
+  const liveChannel = rtClient
+    .channel('printpulse-live')
+    .on('broadcast', { event: 'pp_event' }, ({ payload }) => {
+      if (!payload) return;
+      const t = payload.target;
+      if (t?.userId && Number(t.userId) !== meta.userId) return;
+      if (t?.roles && Array.isArray(t.roles) && !t.roles.includes(meta.role)) return;
+      onEvent(payload);
+    })
+    .subscribe((status) => {
+      onStatus(status === 'SUBSCRIBED');
+    });
+
+  return () => {
+    rtClient.removeChannel(liveChannel);
   };
-  open();
-  return () => { closed = true; clearTimeout(timer); ws?.close(); };
 }
