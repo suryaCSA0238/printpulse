@@ -10,3 +10,7 @@ services:
         value: 4000
       - key: JWT_SECRET
         generateValue: true
+      - key: SUPABASE_URL
+        value: https://saaanevwourqifpzkppq.supabase.co
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false

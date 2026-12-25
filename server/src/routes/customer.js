@@ -150,7 +150,7 @@ router.post('/upload/pdf', requireAuth, requireRoles('customer'), upload.single(
     }
     if (pageCount < 1) return res.status(400).json({ error: 'PDF must contain at least 1 page.' });
 
-    const saved = saveBuffer('pdf', req.file.buffer, '.pdf');
+    const saved = await saveBuffer('pdf', req.file.buffer, '.pdf', 'application/pdf');
     db.prepare(`
       INSERT INTO files (id, owner_id, kind, original_name, stored_name, mime_type, size_bytes, page_count, storage_provider)
       VALUES (?, ?, 'pdf', ?, ?, 'application/pdf', ?, ?, ?)
@@ -171,37 +171,42 @@ router.post('/upload/pdf', requireAuth, requireRoles('customer'), upload.single(
 });
 
 // Upload Voice Message (audio/webm, audio/ogg, audio/mp4, audio/wav, etc.)
-router.post('/upload/voice', requireAuth, requireRoles('customer'), upload.single('file'), (req, res) => {
-  if (!req.file) return res.status(400).json({ error: 'No audio recording provided.' });
-  const okMime = req.file.mimetype.startsWith('audio/') || req.file.mimetype === 'video/webm';
-  if (!okMime) return res.status(400).json({ error: 'Only audio recordings are supported.' });
+router.post('/upload/voice', requireAuth, requireRoles('customer'), upload.single('file'), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'No audio recording provided.' });
+    const okMime = req.file.mimetype.startsWith('audio/') || req.file.mimetype === 'video/webm';
+    if (!okMime) return res.status(400).json({ error: 'Only audio recordings are supported.' });
 
-  const extMatch = req.file.originalname.match(/\.(webm|ogg|mp3|m4a|wav)$/i);
-  const ext = extMatch ? extMatch[0].toLowerCase() : '.webm';
-  const durationSec = Number(req.body.duration_sec || 0) || null;
-  const saved = saveBuffer('voice', req.file.buffer, ext);
+    const extMatch = req.file.originalname.match(/\.(webm|ogg|mp3|m4a|wav)$/i);
+    const ext = extMatch ? extMatch[0].toLowerCase() : '.webm';
+    const durationSec = Number(req.body.duration_sec || 0) || null;
+    const mimeType = req.file.mimetype.startsWith('audio/') ? req.file.mimetype : 'audio/webm';
+    const saved = await saveBuffer('voice', req.file.buffer, ext, mimeType);
 
-  db.prepare(`
-    INSERT INTO files (id, owner_id, kind, original_name, stored_name, mime_type, size_bytes, duration_sec, storage_provider)
-    VALUES (?, ?, 'voice', ?, ?, ?, ?, ?, ?)
-  `).run(
-    saved.id,
-    req.user.id,
-    req.file.originalname || `voice-note${ext}`,
-    saved.storedName,
-    req.file.mimetype.startsWith('audio/') ? req.file.mimetype : 'audio/webm',
-    saved.sizeBytes,
-    durationSec,
-    saved.storageProvider
-  );
+    db.prepare(`
+      INSERT INTO files (id, owner_id, kind, original_name, stored_name, mime_type, size_bytes, duration_sec, storage_provider)
+      VALUES (?, ?, 'voice', ?, ?, ?, ?, ?, ?)
+    `).run(
+      saved.id,
+      req.user.id,
+      req.file.originalname || `voice-note${ext}`,
+      saved.storedName,
+      mimeType,
+      saved.sizeBytes,
+      durationSec,
+      saved.storageProvider
+    );
 
-  res.status(201).json({
-    file: {
-      id: saved.id,
-      duration_sec: durationSec,
-      size_bytes: saved.sizeBytes,
-    },
-  });
+    res.status(201).json({
+      file: {
+        id: saved.id,
+        duration_sec: durationSec,
+        size_bytes: saved.sizeBytes,
+      },
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Voice upload failed' });
+  }
 });
 
 // Server-side authoritative quote calculation

@@ -20,6 +20,7 @@ import adminRoutes from './routes/admin.js';
 import filesRoutes from './routes/files.js';
 import webhookRoutes from './routes/webhooks.js';
 import { getGatewayInfo } from './razorpay.js';
+import { getStorageMode } from './storage.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
@@ -104,6 +105,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     ok: true,
     platform: 'PrintPulse',
+    storage: getStorageMode(),
     gateway: getGatewayInfo(),
     time: new Date().toISOString(),
   });
